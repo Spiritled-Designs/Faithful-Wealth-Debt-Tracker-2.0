@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Faithful Wealth — Debt Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy:     #0f2240;
+    --navy-mid: #1a3560;
+    --navy-lt:  #243f72;
+    --gold:     #c9a84c;
+    --gold-lt:  #e8c97a;
+    --gold-pale:#fdf4e0;
+    --cream:    #faf8f4;
+    --white:    #ffffff;
+    --text:     #0f2240;
+    --text-mid: #4a5568;
+    --text-lt:  #8a97aa;
+    --border:   #dde3ec;
+    --border-lt:#edf0f5;
+    --success:  #2d7d5a;
+    --success-bg:#eaf6f0;
+    --warn:     #b45309;
+    --warn-bg:  #fef3e2;
+    --danger:   #b91c1c;
+    --danger-bg:#fef2f2;
+    --radius-sm: 6px;
+    --radius:    10px;
+    --radius-lg: 14px;
+    --shadow:    0 1px 3px rgba(15,34,64,.08), 0 4px 16px rgba(15,34,64,.06);
+    --shadow-lg: 0 4px 24px rgba(15,34,64,.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--navy);
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .75rem;
+  }
+  .logo {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .logo-mark {
+    width: 32px;
+    height: 32px;
+    background: var(--gold);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .logo-mark svg { width: 16px; height: 16px; }
+  .logo-text {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    color: var(--white);
+    letter-spacing: -.01em;
+  }
+  .logo-badge {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--gold-lt);
+    background: rgba(201,168,76,.15);
+    border: 1px solid rgba(201,168,76,.3);
+    padding: 3px 9px;
+    border-radius: 20px;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+
+  /* ── Layout ── */
+  .page {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 3rem;
+  }
+
+  /* ── Strategy ── */
+  .strategy-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+  .strategy-btn {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px 16px;
+    cursor: pointer;
+    text-align: left;
+    transition: all .18s;
+    position: relative;
+    overflow: hidden;
+  }
+  .strategy-btn::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .18s;
+  }
+  .strategy-btn.active {
+    border-color: var(--navy);
+    background: var(--navy);
+  }
+  .strategy-btn.active::before { transform: scaleX(1); }
+  .strategy-icon {
+    font-size: 20px;
+    margin-bottom: 6px;
+    display: block;
+  }
+  .strategy-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+  .strategy-btn.active .strategy-title { color: var(--white); }
+  .strategy-desc {
+    font-size: 12px;
+    color: var(--text-lt);
+    line-height: 1.4;
+  }
+  .strategy-btn.active .strategy-desc { color: rgba(255,255,255,.6); }
+
+  /* ── Section headers ── */
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: .75rem;
+  }
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-lt);
+    text-transform: uppercase;
+    letter-spacing: .07em;
+  }
+
+  /* ── Debt cards ── */
+  .debt-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
+  .debt-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+    transition: border-color .15s;
+  }
+  .debt-card:focus-within { border-color: var(--navy-lt); }
+  .debt-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .debt-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: var(--gold-pale);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+  .debt-name-input {
+    flex: 1;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    border: none;
+    background: transparent;
+    outline: none;
+    border-bottom: 1.5px solid transparent;
+    padding-bottom: 2px;
+    transition: border-color .15s;
+    min-width: 0;
+  }
+  .debt-name-input:focus { border-color: var(--gold); }
+  .remove-btn {
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--text-lt);
+    font-size: 16px;
+    line-height: 1;
+    transition: all .15s;
+  }
+  .remove-btn:hover { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+  .debt-fields {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .field-wrap { display: flex; flex-direction: column; gap: 5px; }
+  .field-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-lt);
+    letter-spacing: .03em;
+  }
+  .field-input {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+    width: 100%;
+    outline: none;
+    transition: border-color .15s, background .15s;
+    -webkit-appearance: none;
+  }
+  .field-input:focus { border-color: var(--navy-lt); background: var(--white); }
+
+  /* ── Add button ── */
+  .add-btn {
+    width: 100%;
+    padding: 12px;
+    border: 1.5px dashed var(--border);
+    border-radius: var(--radius-lg);
+    background: transparent;
+    color: var(--text-mid);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    margin-bottom: 1.5rem;
+    transition: all .15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .add-btn:hover { background: var(--white); border-color: var(--navy-lt); color: var(--navy); box-shadow: var(--shadow); }
+
+  /* ── Extra payment ── */
+  .extra-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow);
+    flex-wrap: wrap;
+  }
+  .extra-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--navy);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .extra-icon svg { width: 18px; height: 18px; }
+  .extra-text { flex: 1; min-width: 150px; }
+  .extra-title { font-size: 14px; font-weight: 600; color: var(--text); }
+  .extra-sub { font-size: 12px; color: var(--text-lt); }
+  .extra-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--cream);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0 10px;
+    transition: border-color .15s;
+  }
+  .extra-input-wrap:focus-within { border-color: var(--navy-lt); background: var(--white); }
+  .extra-prefix { font-size: 15px; font-weight: 600; color: var(--text-mid); }
+  .extra-input {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    background: transparent;
+    border: none;
+    outline: none;
+    width: 90px;
+    padding: 9px 0;
+    text-align: right;
+    -webkit-appearance: none;
+  }
+
+  /* ── Summary cards ── */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+  .stat-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px 15px;
+    box-shadow: var(--shadow);
+  }
+  .stat-card-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-lt);
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    margin-bottom: 6px;
+  }
+  .stat-card-value {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--text);
+    line-height: 1.1;
+    word-break: break-word;
+  }
+  .stat-card-value.warn { color: var(--warn); }
+  .stat-card-value.good { color: var(--success); }
+  .stat-card-sub { font-size: 11px; color: var(--text-lt); margin-top: 4px; }
+
+  /* ── Divider ── */
+  .divider { border: none; border-top: 1px solid var(--border-lt); margin: 1.5rem 0; }
+
+  /* ── Payoff cards ── */
+  .payoff-list { display: flex; flex-direction: column; gap: 8px; }
+  .payoff-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+    transition: border-color .2s, background .2s;
+  }
+  .payoff-card.paid {
+    border-color: #a7d9c4;
+    background: var(--success-bg);
+  }
+  .payoff-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .order-badge {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--navy);
+    color: var(--white);
+    font-size: 11px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .payoff-card.paid .order-badge { background: var(--success); }
+  .payoff-name {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    min-width: 100px;
+  }
+  .payoff-date {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-mid);
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 3px 10px;
+    flex-shrink: 0;
+  }
+  .payoff-card.paid .payoff-date {
+    background: rgba(45,125,90,.1);
+    border-color: rgba(45,125,90,.25);
+    color: var(--success);
+  }
+  .bar-bg {
+    height: 6px;
+    background: var(--border-lt);
+    border-radius: 3px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--navy-lt), var(--navy));
+    transition: width .4s ease;
+  }
+  .payoff-card.paid .bar-fill { background: linear-gradient(90deg, #56b891, var(--success)); }
+  .payoff-meta {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .meta-item { display: flex; flex-direction: column; gap: 2px; }
+  .meta-label { font-size: 10px; font-weight: 500; color: var(--text-lt); text-transform: uppercase; letter-spacing: .04em; }
+  .meta-value { font-size: 13px; font-weight: 600; color: var(--text); }
+
+  .no-debts {
+    text-align: center;
+    padding: 2.5rem 1rem;
+    color: var(--text-lt);
+    font-size: 14px;
+  }
+
+  /* ── Footer ── */
+  footer {
+    background: var(--navy);
+    color: rgba(255,255,255,.45);
+    text-align: center;
+    padding: .875rem 1rem;
+    font-size: 12px;
+  }
+  footer span { color: var(--gold-lt); }
+
+  /* ── Responsive ── */
+  @media (max-width: 520px) {
+    header { padding: 1rem; }
+    .logo-text { font-size: 17px; }
+    .page { padding: 1rem .75rem 2.5rem; }
+    .strategy-wrap { grid-template-columns: 1fr; gap: 8px; }
+    .strategy-btn { padding: 12px 14px; }
+    .stat-grid { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 7px; }
+    .stat-card { padding: 11px 10px; }
+    .stat-card-value { font-size: 17px; }
+    .stat-card-label { font-size: 10px; }
+    .debt-fields { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 7px; }
+    .field-input { font-size: 13px; padding: 7px 8px; }
+    .extra-card { gap: 10px; }
+    .extra-input { width: 80px; font-size: 15px; }
+    .payoff-meta { gap: 10px; }
+  }
+
+  @media (min-width: 521px) and (max-width: 768px) {
+    .page { padding: 1.25rem 1rem 2.5rem; }
+    .stat-card-value { font-size: 19px; }
+  }
+
+  @media (min-width: 769px) {
+    .page { padding: 2rem 1.5rem 3rem; }
+    .debt-fields { gap: 12px; }
+  }
+
+  /* ── Quick Wins ── */
+  .qw-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 10px;
+    margin-bottom: .5rem;
+  }
+  .qw-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px 15px;
+    box-shadow: var(--shadow);
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .qw-card:hover { border-color: var(--gold); box-shadow: var(--shadow-lg); }
+  .qw-card.highlight {
+    border-color: var(--gold);
+    background: var(--gold-pale);
+  }
+  .qw-card.alert {
+    border-color: #f0b429;
+    background: var(--warn-bg);
+  }
+  .qw-card.positive {
+    border-color: #a7d9c4;
+    background: var(--success-bg);
+  }
+  .qw-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--gold-pale);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    flex-shrink: 0;
+  }
+  .qw-card.alert .qw-icon   { background: var(--warn-bg); }
+  .qw-card.positive .qw-icon { background: var(--success-bg); }
+  .qw-body { flex: 1; min-width: 0; }
+  .qw-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+    line-height: 1.3;
+  }
+  .qw-desc {
+    font-size: 12px;
+    color: var(--text-mid);
+    line-height: 1.5;
+  }
+  .qw-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 20px;
+    margin-bottom: 5px;
+    background: rgba(201,168,76,.18);
+    color: #8a6a1a;
+  }
+  .qw-card.alert .qw-tag   { background: rgba(180,83,9,.12); color: var(--warn); }
+  .qw-card.positive .qw-tag { background: rgba(45,125,90,.12); color: var(--success); }
+
+  /* Input number arrow hide */
+  input[type=number]::-webkit-inner-spin-button,
+  input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; }
+  input[type=number] { -moz-appearance: textfield; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M8 1L10.5 5.5H14L11 8.5L12.5 13L8 10.5L3.5 13L5 8.5L2 5.5H5.5L8 1Z" fill="#0f2240"/>
+      </svg>
+    </div>
+    <span class="logo-text">Faithful Wealth</span>
+  </div>
+  <span class="logo-badge">Debt Tracker</span>
+</header>
+
+<main class="page">
+
+  <!-- Strategy -->
+  <div class="section-head" style="margin-bottom:.75rem">
+    <span class="section-label">Choose your strategy</span>
+  </div>
+  <div class="strategy-wrap">
+    <button class="strategy-btn active" id="btnSnow" onclick="setMethod('snowball')">
+      <span class="strategy-icon">❄️</span>
+      <div class="strategy-title">Snowball method</div>
+      <div class="strategy-desc">Pay off lowest balance first. Quick wins to build momentum.</div>
+    </button>
+    <button class="strategy-btn" id="btnAva" onclick="setMethod('avalanche')">
+      <span class="strategy-icon">📉</span>
+      <div class="strategy-title">Avalanche method</div>
+      <div class="strategy-desc">Target highest interest first. Saves the most money overall.</div>
+    </button>
+  </div>
+
+  <!-- Debts -->
+  <div class="section-head">
+    <span class="section-label">Your debts</span>
+  </div>
+  <div class="debt-list" id="debtList"></div>
+  <button class="add-btn" onclick="addDebt()">
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+    Add a debt
+  </button>
+
+  <!-- Extra payment -->
+  <div class="section-head">
+    <span class="section-label">Extra monthly payment</span>
+  </div>
+  <div class="extra-card">
+    <div class="extra-icon">
+      <svg viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M9 1v16M5 5.5C5 4.12 6.34 3 8 3h2c1.66 0 3 1.12 3 2.5S11.66 8 10 8H8C6.34 8 5 9.12 5 10.5S6.34 13 8 13h2c1.66 0 3-1.12 3-2.5" stroke="#c9a84c" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="extra-text">
+      <div class="extra-title">Additional payment each month</div>
+      <div class="extra-sub">Applied to your focus debt after minimums</div>
+    </div>
+    <div class="extra-input-wrap">
+      <span class="extra-prefix">$</span>
+      <input class="extra-input" type="number" id="extraPayment" value="100" min="0" step="10" inputmode="decimal" oninput="render()">
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stat-grid" id="statGrid"></div>
+
+  <hr class="divider">
+
+  <!-- Payoff order -->
+  <div class="section-head">
+    <span class="section-label">Payoff order</span>
+  </div>
+  <div class="payoff-list" id="payoffList"></div>
+
+  <hr class="divider">
+
+  <!-- Quick Wins -->
+  <div class="section-head">
+    <span class="section-label">&#9889; Quick wins &amp; tips</span>
+  </div>
+  <div id="dynamicTips" style="margin-bottom:10px"></div>
+  <div class="qw-grid">
+
+    <div class="qw-card highlight">
+      <div class="qw-icon">&#128222;</div>
+      <div class="qw-body">
+        <div class="qw-tag">Action</div>
+        <div class="qw-title">Call and negotiate your APR</div>
+        <div class="qw-desc">A single 10-minute call to your card issuer can lower your rate by 2-5%. Ask directly - long-time customers often qualify.</div>
+      </div>
+    </div>
+
+    <div class="qw-card">
+      <div class="qw-icon">&#128257;</div>
+      <div class="qw-body">
+        <div class="qw-tag">Strategy</div>
+        <div class="qw-title">Consider a balance transfer</div>
+        <div class="qw-desc">Move high-interest balances to a 0% intro APR card. You can pause interest for 12-21 months and pay down principal faster.</div>
+      </div>
+    </div>
+
+    <div class="qw-card">
+      <div class="qw-icon">&#129302;</div>
+      <div class="qw-body">
+        <div class="qw-tag">Habit</div>
+        <div class="qw-title">Automate your payments</div>
+        <div class="qw-desc">Set up autopay slightly above the minimum. You'll never miss a payment or pay a late fee, and you'll chip away at principal every month.</div>
+      </div>
+    </div>
+
+    <div class="qw-card">
+      <div class="qw-icon">&#127873;</div>
+      <div class="qw-body">
+        <div class="qw-tag">Windfall</div>
+        <div class="qw-title">Put windfalls straight to debt</div>
+        <div class="qw-desc">Tax refunds, bonuses, or birthday money applied directly to your focus debt can shave months off your payoff timeline.</div>
+      </div>
+    </div>
+
+    <div class="qw-card">
+      <div class="qw-icon">&#128722;</div>
+      <div class="qw-body">
+        <div class="qw-tag">Spending</div>
+        <div class="qw-title">Freeze discretionary spending</div>
+        <div class="qw-desc">A 30-day spending freeze on dining out, subscriptions, or shopping can free up $100-$300 to put toward debt each month.</div>
+      </div>
+    </div>
+
+    <div class="qw-card">
+      <div class="qw-icon">&#128188;</div>
+      <div class="qw-body">
+        <div class="qw-tag">Income</div>
+        <div class="qw-title">Add a small income stream</div>
+        <div class="qw-desc">Selling unused items, freelancing, or a weekend side gig can add $200-$500/month. Even small amounts accelerate payoff dramatically.</div>
+      </div>
+    </div>
+
+    <div class="qw-card">
+      <div class="qw-icon">&#128197;</div>
+      <div class="qw-body">
+        <div class="qw-tag">Timing</div>
+        <div class="qw-title">Pay bi-weekly instead of monthly</div>
+        <div class="qw-desc">Splitting your monthly payment in half and paying every two weeks results in one extra full payment per year - with no extra money needed.</div>
+      </div>
+    </div>
+
+    <div class="qw-card positive">
+      <div class="qw-icon">&#127974;</div>
+      <div class="qw-body">
+        <div class="qw-tag">Refinance</div>
+        <div class="qw-title">Explore a personal loan</div>
+        <div class="qw-desc">Consolidating credit card debt into a personal loan at a lower fixed rate can cut your interest cost significantly and simplify payments.</div>
+      </div>
+    </div>
+
+    <div class="qw-card">
+      <div class="qw-icon">&#128202;</div>
+      <div class="qw-body">
+        <div class="qw-tag">Mindset</div>
+        <div class="qw-title">Track every dollar you spend</div>
+        <div class="qw-desc">People who track spending find 10-20% they didn't know they were wasting. Apps like YNAB or even a spreadsheet work great.</div>
+      </div>
+    </div>
+
+    <div class="qw-card">
+      <div class="qw-icon">&#128274;</div>
+      <div class="qw-body">
+        <div class="qw-tag">Protection</div>
+        <div class="qw-title">Stop adding new debt</div>
+        <div class="qw-desc">Freeze or lock cards you don't need. Every new charge undoes progress. Consider using a debit card or cash envelopes for daily expenses.</div>
+      </div>
+    </div>
+
+    <div class="qw-card highlight">
+      <div class="qw-icon">&#128161;</div>
+      <div class="qw-body">
+        <div class="qw-tag">Power move</div>
+        <div class="qw-title">Roll payments as debts close</div>
+        <div class="qw-desc">When a debt is paid off, roll its full payment into the next debt. Your payment stays the same but your payoff speed snowballs fast.</div>
+      </div>
+    </div>
+
+    <div class="qw-card positive">
+      <div class="qw-icon">&#129534;</div>
+      <div class="qw-body">
+        <div class="qw-tag">Credit</div>
+        <div class="qw-title">Request a credit limit increase</div>
+        <div class="qw-desc">A higher limit lowers your utilization ratio, which can boost your credit score - making you eligible for better refinancing rates.</div>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+
+<footer>
+  <span>Faithful Wealth</span> Debt Tracker &nbsp;·&nbsp; Results are estimates based on fixed balances and rates
+</footer>
+
+<script>
+  let method = 'snowball';
+  let nextId = 4;
+  let debts = [
+    { id: 1, name: 'Chase Sapphire', balance: 4200, apr: 22.99, min: 84 },
+    { id: 2, name: 'Capital One',    balance: 1850, apr: 18.99, min: 37 },
+    { id: 3, name: 'Student Loan',   balance: 9500, apr: 6.80,  min: 110 },
+  ];
+
+  const icons = ['💳', '🏦', '🎓', '🏠', '🚗', '💊', '📱', '💼'];
+
+  function setMethod(m) {
+    method = m;
+    document.getElementById('btnSnow').classList.toggle('active', m === 'snowball');
+    document.getElementById('btnAva').classList.toggle('active',  m === 'avalanche');
+    render();
+  }
+
+  function addDebt() {
+    debts.push({ id: nextId++, name: 'New debt', balance: 1000, apr: 20, min: 25 });
+    renderInputs();
+    render();
+  }
+
+  function removeDebt(id) {
+    debts = debts.filter(d => d.id !== id);
+    renderInputs();
+    render();
+  }
+
+  function gv(id) { return parseFloat(document.getElementById(id)?.value) || 0; }
+
+  function syncDebts() {
+    debts = debts.map(d => ({
+      ...d,
+      name:    document.getElementById('dn' + d.id)?.value || d.name,
+      balance: gv('db' + d.id) || d.balance,
+      apr:     gv('da' + d.id) || d.apr,
+      min:     gv('dm' + d.id) || d.min,
+    }));
+    renderDynamicTips();
+  }
+
+  function renderInputs() {
+    const el = document.getElementById('debtList');
+    if (!debts.length) {
+      el.innerHTML = '<div class="no-debts">No debts added yet — click "Add a debt" to get started.</div>';
+      return;
+    }
+    el.innerHTML = debts.map((d, i) => `
+      <div class="debt-card">
+        <div class="debt-header">
+          <div class="debt-icon">${icons[i % icons.length]}</div>
+          <input class="debt-name-input" id="dn${d.id}" value="${d.name}"
+            oninput="syncDebts();render()" placeholder="Debt name" autocomplete="off" spellcheck="false">
+          <button class="remove-btn" onclick="removeDebt(${d.id})" aria-label="Remove debt" title="Remove">
+            <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+              <path d="M1 1l8 8M9 1L1 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+        <div class="debt-fields">
+          <div class="field-wrap">
+            <label class="field-label">Balance ($)</label>
+            <input class="field-input" type="number" id="db${d.id}" value="${d.balance}"
+              min="0" step="10" inputmode="decimal" oninput="syncDebts();render()">
+          </div>
+          <div class="field-wrap">
+            <label class="field-label">APR (%)</label>
+            <input class="field-input" type="number" id="da${d.id}" value="${d.apr}"
+              min="0" max="99" step="0.01" inputmode="decimal" oninput="syncDebts();render()">
+          </div>
+          <div class="field-wrap">
+            <label class="field-label">Min pay ($)</label>
+            <input class="field-input" type="number" id="dm${d.id}" value="${d.min}"
+              min="1" step="1" inputmode="decimal" oninput="syncDebts();render()">
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function calcPayoff(debtsIn, extra, strategy) {
+    let ds = debtsIn.map(d => ({ ...d, remaining: d.balance, interest: 0, month: 0 }));
+    let totalInterest = 0, month = 0;
+    while (ds.some(d => d.remaining > 0.01) && month < 600) {
+      month++;
+      let active = ds.filter(d => d.remaining > 0.01);
+      if (strategy === 'snowball') active.sort((a, b) => a.remaining - b.remaining);
+      else                         active.sort((a, b) => b.apr - a.apr);
+      for (let d of ds) {
+        if (d.remaining <= 0) continue;
+        let int = +(d.remaining * (d.apr / 100 / 12)).toFixed(2);
+        d.interest    += int;
+        totalInterest += int;
+        d.remaining   += int;
+        d.remaining    = Math.max(0, d.remaining - Math.min(d.min, d.remaining));
+      }
+      let focus = active.find(d => d.remaining > 0.01);
+      if (focus) focus.remaining = Math.max(0, focus.remaining - Math.min(extra, focus.remaining));
+      for (let d of ds) if (d.remaining <= 0.01 && !d.month) d.month = month;
+    }
+    return { debts: ds, totalInterest, months: month };
+  }
+
+  function toDate(m) {
+    const d = new Date();
+    d.setMonth(d.getMonth() + m);
+    return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+  }
+
+  function fmt(n) { return '$' + Math.round(n).toLocaleString(); }
+
+  function render() {
+    if (!debts.length) {
+      document.getElementById('statGrid').innerHTML = '';
+      document.getElementById('payoffList').innerHTML =
+        '<div class="no-debts">Add debts above to see your personalized payoff plan.</div>';
+      return;
+    }
+    const extra = parseFloat(document.getElementById('extraPayment')?.value) || 0;
+    const { debts: res, totalInterest, months } = calcPayoff(debts, extra, method);
+    const { totalInterest: baseTI } = calcPayoff(debts, 0, method);
+    const totalDebt = debts.reduce((s, d) => s + d.balance, 0);
+    const saved = Math.max(0, baseTI - totalInterest);
+    const debtFreeDate = toDate(months);
+
+    document.getElementById('statGrid').innerHTML = `
+      <div class="stat-card">
+        <div class="stat-card-label">Total debt</div>
+        <div class="stat-card-value">${fmt(totalDebt)}</div>
+        <div class="stat-card-sub">${debts.length} account${debts.length !== 1 ? 's' : ''}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-label">Total interest</div>
+        <div class="stat-card-value warn">${fmt(totalInterest)}</div>
+        <div class="stat-card-sub">at current rates</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-label">You'll save</div>
+        <div class="stat-card-value good">${fmt(saved)}</div>
+        <div class="stat-card-sub">vs. minimums only</div>
+      </div>
+    `;
+
+    const sorted = [...res].sort((a, b) => (a.month || 9999) - (b.month || 9999));
+    const maxM = Math.max(...res.map(d => d.month || 0), 1);
+
+    document.getElementById('payoffList').innerHTML = sorted.map((d, i) => {
+      const pct  = Math.round(((d.month || maxM) / maxM) * 100);
+      const paid = d.month && d.month <= months;
+      const orig = debts.find(x => x.id === d.id);
+      return `
+        <div class="payoff-card${paid ? ' paid' : ''}">
+          <div class="payoff-top">
+            <div class="order-badge">${i + 1}</div>
+            <div class="payoff-name">${d.name}</div>
+            <div class="payoff-date">${d.month ? toDate(d.month) : '—'}</div>
+          </div>
+          <div class="bar-bg">
+            <div class="bar-fill" style="width:${pct}%"></div>
+          </div>
+          <div class="payoff-meta">
+            <div class="meta-item">
+              <span class="meta-label">Starting balance</span>
+              <span class="meta-value">${fmt(orig?.balance || 0)}</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">APR</span>
+              <span class="meta-value">${orig?.apr ?? 0}%</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Interest paid</span>
+              <span class="meta-value">${fmt(d.interest)}</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Months to payoff</span>
+              <span class="meta-value">${d.month ? d.month + ' mo' : '—'}</span>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+    renderDynamicTips();
+  }
+
+  renderInputs();
+  render();
+
+  function renderDynamicTips() {
+    if (!debts.length) { document.getElementById('dynamicTips').innerHTML = ''; return; }
+    const tips = [];
+    const highApr = debts.filter(d => d.apr >= 20);
+    const sorted  = [...debts].sort((a,b) => b.apr - a.apr);
+    const worst   = sorted[0];
+    const totalBal = debts.reduce((s,d)=>s+d.balance,0);
+    const extra   = parseFloat(document.getElementById('extraPayment')?.value)||0;
+
+    if (highApr.length > 0) {
+      tips.push({
+        type:'alert', icon:'&#128680;',
+        tag:'High APR Alert',
+        title: `${highApr[0].name} is charging ${highApr[0].apr}% interest`,
+        desc: `At ${highApr[0].apr}% APR, you're paying roughly ${fmt(highApr[0].balance * highApr[0].apr/100/12)} in interest on this card every single month. This is your #1 priority to attack.`
+      });
+    }
+    if (worst && worst.apr > 15 && debts.length > 1) {
+      tips.push({
+        type:'alert', icon:'&#9889;',
+        tag:'Quick Action',
+        title:`Even $50 more/month on ${worst.name} saves big`,
+        desc:`With a ${worst.apr}% rate, an extra $50/month on this debt alone could save you hundreds in interest and cut months off your payoff date.`
+      });
+    }
+    if (extra === 0) {
+      tips.push({
+        type:'highlight', icon:'&#128176;',
+        tag:'Tip',
+        title:'You have no extra payment set',
+        desc:'Even adding $25-$50 above minimums each month makes a meaningful difference. Try bumping the extra payment slider above to see the impact.'
+      });
+    }
+    if (totalBal > 10000) {
+      tips.push({
+        type:'positive', icon:'&#127941;',
+        tag:'Milestone',
+        title:'You can do this - big balances are beatable',
+        desc:`$${Math.round(totalBal).toLocaleString()} feels like a lot, but with a consistent plan and the snowball or avalanche method, most people pay off debts like these in 2-5 years.`
+      });
+    }
+
+    const container = document.getElementById('dynamicTips');
+    if (!tips.length) { container.innerHTML=''; return; }
+    container.innerHTML = `<div class="qw-grid" style="margin-bottom:10px">`
+      + tips.map(t=>`
+        <div class="qw-card ${t.type}">
+          <div class="qw-icon">${t.icon}</div>
+          <div class="qw-body">
+            <div class="qw-tag">${t.tag}</div>
+            <div class="qw-title">${t.title}</div>
+            <div class="qw-desc">${t.desc}</div>
+          </div>
+        </div>`).join('')
+      + '</div>';
+  }
+
+</script>
+</body>
+</html>
